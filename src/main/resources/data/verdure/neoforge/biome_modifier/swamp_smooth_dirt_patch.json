@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:swamp"
+  ],
+  "features": [
+    "verdure:smooth_dirt_patch_swamp"
+  ],
+  "step": "underground_ores",
+  "config": "generateSmoothDirtPatch"
+}

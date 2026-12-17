@@ -1,33 +1,23 @@
 package samebutdifferent.verdure.mixin;
 
-import net.minecraft.core.Holder;
-import net.minecraft.data.worldgen.features.TreeFeatures;
-import net.minecraft.world.level.block.grower.AbstractMegaTreeGrower;
-import net.minecraft.world.level.block.grower.DarkOakTreeGrower;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import samebutdifferent.verdure.registry.VerdureConfig;
 import samebutdifferent.verdure.registry.VerdureConfiguredFeatures;
 
-import java.util.Random;
+@Mixin(TreeGrower.class)
+public class DarkOakTreeGrowerMixin {
 
-@Mixin(DarkOakTreeGrower.class)
-public class DarkOakTreeGrowerMixin extends AbstractMegaTreeGrower {
-
-    @Nullable
-    @Override
-    protected Holder<? extends ConfiguredFeature<?, ?>> getConfiguredFeature(Random random, boolean largeHive) {
-        return null;
-    }
-
-    @Nullable
-    @Override
-    protected Holder<? extends ConfiguredFeature<?, ?>> getConfiguredMegaFeature(Random random) {
-        if (VerdureConfig.GENERATE_DARK_OAK_HUMUS.get()) {
-            return VerdureConfiguredFeatures.DARK_OAK_NO_LEAVES.getHolder().get();
-        } else {
-            return TreeFeatures.DARK_OAK;
+    @ModifyReturnValue(method = "getConfiguredMegaFeature", at = @At("RETURN"))
+    private ResourceKey<ConfiguredFeature<?, ?>> verdure$darkOakHumus(ResourceKey<ConfiguredFeature<?, ?>> original, RandomSource random) {
+        if ((Object) this == TreeGrower.DARK_OAK && VerdureConfig.GENERATE_DARK_OAK_HUMUS.get()) {
+            return VerdureConfiguredFeatures.DARK_OAK_NO_LEAVES;
         }
+        return original;
     }
 }

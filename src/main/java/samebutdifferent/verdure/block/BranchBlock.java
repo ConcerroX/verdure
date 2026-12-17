@@ -1,13 +1,17 @@
 package samebutdifferent.verdure.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -30,13 +34,13 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<BranchBlock> CODEC = simpleCodec(p -> new BranchBlock(Blocks.OAK_LOG, Blocks.OAK_LEAVES, p));
     private final Block log;
     private final Block fallenLeaves;
     protected static final VoxelShape X_AXIS_AABB = Block.box(0.0D, 0.0D, 7.0D, 16.0D, 16.0D, 9.0D);
@@ -52,7 +56,12 @@ public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWat
     }
 
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    protected MapCodec<BranchBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         return pState.getValue(FACING).getAxis() == Direction.Axis.X ? X_AXIS_AABB : Z_AXIS_AABB;
     }
 
@@ -61,13 +70,13 @@ public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWat
     }
 
     @Override
-    public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
+    protected boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
         Direction direction = pState.getValue(FACING);
         return this.canAttachTo(pLevel, pPos.relative(direction.getOpposite()));
     }
 
     @Override
-    public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
+    protected BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
         if (pFacing.getOpposite() == pState.getValue(FACING) && !pState.canSurvive(pLevel, pCurrentPos)) {
             return Blocks.AIR.defaultBlockState();
         } else {
@@ -112,17 +121,17 @@ public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWat
     }
 
     @Override
-    public FluidState getFluidState(BlockState pState) {
+    protected FluidState getFluidState(BlockState pState) {
         return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
     }
 
     @Override
-    public boolean isRandomlyTicking(BlockState pState) {
+    protected boolean isRandomlyTicking(BlockState pState) {
         return !pState.getValue(LEAVES);
     }
 
     @Override
-    public void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, Random pRandom) {
+    protected void randomTick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
         if (pRandom.nextInt(5) == 0) {
             pLevel.setBlock(pPos, pState.setValue(LEAVES, true), 2);
         }
@@ -130,22 +139,21 @@ public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWat
 
     @Nullable
     @Override
-    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate) {
-        if (toolAction.equals(ToolActions.SHEARS_HARVEST) && state.getValue(LEAVES) && context.getItemInHand().canPerformAction(ToolActions.SHEARS_HARVEST)) {
+    public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
+        if (itemAbility.equals(ItemAbilities.SHEARS_HARVEST) && state.getValue(LEAVES) && context.getItemInHand().canPerformAction(ItemAbilities.SHEARS_HARVEST)) {
             return state.setValue(LEAVES, false);
         }
-        return super.getToolModifiedState(state, context, toolAction, simulate);
+        return super.getToolModifiedState(state, context, itemAbility, simulate);
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        ItemStack stack = pPlayer.getItemInHand(pHand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         boolean canShear = false;
         if (pState.getValue(LEAVES)) {
-            if (stack.canPerformAction(ToolActions.SHEARS_HARVEST)) {
+            if (stack.canPerformAction(ItemAbilities.SHEARS_HARVEST)) {
                 pLevel.playSound(pPlayer, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
                 popResource(pLevel, pPos, new ItemStack(fallenLeaves));
-                stack.hurtAndBreak(1, pPlayer, (player) -> player.broadcastBreakEvent(pHand));
+                stack.hurtAndBreak(1, pPlayer, pHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 canShear = true;
                 pLevel.gameEvent(pPlayer, GameEvent.SHEAR, pPos);
             }
@@ -157,9 +165,9 @@ public class BranchBlock extends HorizontalDirectionalBlock implements SimpleWat
 
         if (canShear) {
             pLevel.setBlockAndUpdate(pPos, pState.setValue(LEAVES, false));
-            return InteractionResult.sidedSuccess(pLevel.isClientSide);
+            return ItemInteractionResult.sidedSuccess(pLevel.isClientSide);
         } else {
-            return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
+            return super.useItemOn(stack, pState, pLevel, pPos, pPlayer, pHand, pHit);
         }
     }
 

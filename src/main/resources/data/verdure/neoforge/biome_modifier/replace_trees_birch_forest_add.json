@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:birch_forest"
+  ],
+  "features": [
+    "verdure:trees_birch"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

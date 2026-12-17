@@ -1,0 +1,15 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:grove"
+  ],
+  "features": [
+    "verdure:patch_daisies_blue"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateDaisiesPatch"
+}

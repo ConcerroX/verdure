@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:jungle"
+  ],
+  "features": [
+    "verdure:trees_jungle"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

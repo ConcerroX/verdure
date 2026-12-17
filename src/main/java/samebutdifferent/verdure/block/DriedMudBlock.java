@@ -1,5 +1,6 @@
 package samebutdifferent.verdure.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -11,8 +12,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DriedMudBlock extends Block {
+    public static final MapCodec<DriedMudBlock> CODEC = simpleCodec(DriedMudBlock::new);
+
     public DriedMudBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected MapCodec<DriedMudBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -24,7 +32,7 @@ public class DriedMudBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
+    protected BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
         return touchesLiquid(pLevel, pCurrentPos) ? Blocks.BROWN_TERRACOTTA.defaultBlockState() : super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
     }
 
@@ -54,5 +62,4 @@ public class DriedMudBlock extends Block {
     private static boolean canSolidify(BlockState pState) {
         return pState.getFluidState().is(FluidTags.WATER);
     }
-
 }

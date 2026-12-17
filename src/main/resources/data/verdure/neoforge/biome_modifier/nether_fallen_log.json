@@ -1,0 +1,12 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:warped_forest",
+    "minecraft:crimson_forest"
+  ],
+  "features": [
+    "verdure:fallen_log_nether"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateFallenLogNether"
+}

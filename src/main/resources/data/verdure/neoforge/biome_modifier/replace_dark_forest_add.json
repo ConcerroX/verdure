@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:dark_forest"
+  ],
+  "features": [
+    "verdure:dark_forest_vegetation"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateDarkOakHumus"
+}

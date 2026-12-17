@@ -1,16 +1,15 @@
 package samebutdifferent.verdure.data;
 
-import net.minecraft.data.DataGenerator;
-import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import samebutdifferent.verdure.Verdure;
-import samebutdifferent.verdure.registry.VerdureBlocks;
 
 public class ItemModelGenerator extends ItemModelProvider {
-    public ItemModelGenerator(DataGenerator generator, ExistingFileHelper existingFileHelper) {
+    public ItemModelGenerator(PackOutput generator, ExistingFileHelper existingFileHelper) {
         super(generator, Verdure.MOD_ID, existingFileHelper);
     }
 
@@ -18,23 +17,27 @@ public class ItemModelGenerator extends ItemModelProvider {
     protected void registerModels() {
     }
 
-    private void ofBlock(RegistryObject block) {
-        withExistingParent(block.getId().getPath(), modLoc("block/" + block.getId().getPath()));
+    private void ofBlock(DeferredHolder<?, ?> block) {
+        withExistingParent(id(block), modLoc("block/" + id(block)));
     }
 
-    private ItemModelBuilder generated(RegistryObject item) {
-        return getBuilder(item.getId().getPath()).parent(getExistingFile(mcLoc("item/generated"))).texture("layer0", "item/" + item.getId().getPath());
+    private ItemModelBuilder generated(DeferredHolder<?, ?> item) {
+        return getBuilder(id(item)).parent(getExistingFile(mcLoc("item/generated"))).texture("layer0", "item/" + id(item));
     }
 
-    private ItemModelBuilder blockToItemGenerated(RegistryObject block) {
-        return getBuilder(block.getId().getPath()).parent(getExistingFile(mcLoc("item/generated"))).texture("layer0", "block/" + block.getId().getPath());
+    private ItemModelBuilder blockToItemGenerated(DeferredHolder<?, ?> block) {
+        return getBuilder(id(block)).parent(getExistingFile(mcLoc("item/generated"))).texture("layer0", "block/" + id(block));
     }
 
-    private ItemModelBuilder fence (RegistryObject fence, RegistryObject planks) {
-        return getBuilder(fence.getId().getPath()).parent(getExistingFile(mcLoc("block/fence_inventory"))).texture("texture", "block/" + planks.getId().getPath());
+    private ItemModelBuilder fence(DeferredHolder<?, ?> fence, DeferredHolder<?, ?> planks) {
+        return getBuilder(id(fence)).parent(getExistingFile(mcLoc("block/fence_inventory"))).texture("texture", "block/" + id(planks));
     }
 
-    private void trapdoor (RegistryObject trapdoor) {
-        withExistingParent(trapdoor.getId().getPath(), modLoc("block/" + trapdoor.getId().getPath() + "_bottom"));
+    private void trapdoor(DeferredHolder<?, ?> trapdoor) {
+        withExistingParent(id(trapdoor), modLoc("block/" + id(trapdoor) + "_bottom"));
+    }
+
+    private static String id(DeferredHolder<?, ?> holder) {
+        return holder.getId().getPath();
     }
 }

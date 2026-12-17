@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:taiga"
+  ],
+  "features": [
+    "verdure:trees_taiga"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

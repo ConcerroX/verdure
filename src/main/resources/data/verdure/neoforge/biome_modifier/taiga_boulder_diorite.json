@@ -1,0 +1,12 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_taiga"
+  ],
+  "features": [
+    "verdure:boulder_diorite"
+  ],
+  "step": "local_modifications",
+  "config": "generateBoulder"
+}

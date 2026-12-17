@@ -1,12 +1,12 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "group": "blue_dye",
+  "group": "pink_dye",
   "ingredients": [
     {
-      "item": "verdure:blue_daisies"
+      "item": "verdure:pink_daisies"
     }
   ],
   "result": {
-    "item": "minecraft:blue_dye"
+    "id": "minecraft:pink_dye"
   }
 }

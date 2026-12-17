@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:swamp"
+  ],
+  "features": [
+    "verdure:patch_daisies_blue"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateDaisiesPatch"
+}

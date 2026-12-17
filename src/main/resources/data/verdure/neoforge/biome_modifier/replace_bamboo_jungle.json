@@ -1,0 +1,10 @@
+{
+  "type": "verdure:config_remove_features",
+  "biomes": [
+    "minecraft:bamboo_jungle"
+  ],
+  "features": [
+    "minecraft:trees_jungle"
+  ],
+  "config": "replaceTrees"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "features": [
+    "verdure:smooth_dirt_patch"
+  ],
+  "step": "underground_ores",
+  "config": "generateSmoothDirtPatch"
+}

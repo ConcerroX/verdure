@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:flower_forest"
+  ],
+  "features": [
+    "verdure:trees_flower_forest"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

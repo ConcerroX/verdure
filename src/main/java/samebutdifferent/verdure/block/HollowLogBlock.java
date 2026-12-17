@@ -1,7 +1,9 @@
 package samebutdifferent.verdure.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -21,11 +23,17 @@ import org.jetbrains.annotations.Nullable;
 import samebutdifferent.verdure.block.entity.HollowLogBlockEntity;
 
 public class HollowLogBlock extends BaseEntityBlock {
+    public static final MapCodec<HollowLogBlock> CODEC = simpleCodec(HollowLogBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public HollowLogBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<HollowLogBlock> codec() {
+        return CODEC;
     }
 
     @Nullable
@@ -37,13 +45,13 @@ public class HollowLogBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, @Nullable LivingEntity pPlacer, ItemStack pStack) {
         BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-        if (pStack.hasCustomHoverName() && blockEntity instanceof BaseContainerBlockEntity) {
-            ((BaseContainerBlockEntity) blockEntity).setCustomName(pStack.getHoverName());
+        if (pStack.has(DataComponents.CUSTOM_NAME) && blockEntity instanceof BaseContainerBlockEntity) {
+            ((BaseContainerBlockEntity) blockEntity).applyComponentsFromItemStack(pStack);
         }
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+    protected void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
         if (pState.getBlock() != pNewState.getBlock()) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof Container) {
@@ -56,7 +64,7 @@ public class HollowLogBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
         if (!pLevel.isClientSide) {
             MenuProvider provider = pState.getMenuProvider(pLevel, pPos);
             if (provider != null) {
@@ -73,22 +81,22 @@ public class HollowLogBlock extends BaseEntityBlock {
     }
 
     @Override
-    public boolean hasAnalogOutputSignal(BlockState pState) {
+    protected boolean hasAnalogOutputSignal(BlockState pState) {
         return true;
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos) {
+    protected int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(pLevel.getBlockEntity(pPos));
     }
 
     @Override
-    public BlockState rotate(BlockState pState, Rotation pRotation) {
+    protected BlockState rotate(BlockState pState, Rotation pRotation) {
         return pState.setValue(FACING, pRotation.rotate(pState.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState pState, Mirror pMirror) {
+    protected BlockState mirror(BlockState pState, Mirror pMirror) {
         return pState.rotate(pMirror.getRotation(pState.getValue(FACING)));
     }
 
@@ -98,7 +106,7 @@ public class HollowLogBlock extends BaseEntityBlock {
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState pState) {
+    protected RenderShape getRenderShape(BlockState pState) {
         return RenderShape.MODEL;
     }
 }

@@ -1,0 +1,9 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "verdure:underground_mushroom_shelf"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateMushroomShelfUndergroundMin"
+}

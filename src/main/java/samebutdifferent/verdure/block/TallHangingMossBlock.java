@@ -1,5 +1,6 @@
 package samebutdifferent.verdure.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import javax.annotation.Nullable;
 
 public class TallHangingMossBlock extends Block {
+    public static final MapCodec<TallHangingMossBlock> CODEC = simpleCodec(TallHangingMossBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
     public TallHangingMossBlock(Properties properties) {
@@ -31,7 +33,12 @@ public class TallHangingMossBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
+    protected MapCodec<TallHangingMossBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
         DoubleBlockHalf half = pState.getValue(HALF);
         if (pFacing.getAxis() != Direction.Axis.Y || half == DoubleBlockHalf.LOWER != (pFacing == Direction.UP) || pFacingState.is(this) && pFacingState.getValue(HALF) != half) {
             return half == DoubleBlockHalf.LOWER && pFacing == Direction.DOWN && !pState.canSurvive(pLevel, pCurrentPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(pState, pFacing, pFacingState, pLevel, pCurrentPos, pFacingPos);
@@ -41,6 +48,7 @@ public class TallHangingMossBlock extends Block {
     }
 
     @Nullable
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
         BlockPos clickedPos = pContext.getClickedPos();
         Level level = pContext.getLevel();
@@ -54,7 +62,7 @@ public class TallHangingMossBlock extends Block {
     }
 
     @Override
-    public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
+    protected boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
         if (pState.getValue(HALF) == DoubleBlockHalf.UPPER) {
             BlockPos abovePos = pPos.above();
             BlockState aboveState = pLevel.getBlockState(abovePos);
@@ -77,7 +85,7 @@ public class TallHangingMossBlock extends Block {
     }
 
     @Override
-    public void playerWillDestroy(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer) {
+    public BlockState playerWillDestroy(Level pLevel, BlockPos pPos, BlockState pState, Player pPlayer) {
         if (!pLevel.isClientSide) {
             if (pPlayer.isCreative()) {
                 preventCreativeDropFromBottomPart(pLevel, pPos, pState, pPlayer);
@@ -86,7 +94,7 @@ public class TallHangingMossBlock extends Block {
             }
         }
 
-        super.playerWillDestroy(pLevel, pPos, pState, pPlayer);
+        return super.playerWillDestroy(pLevel, pPos, pState, pPlayer);
     }
 
     @Override
@@ -113,12 +121,7 @@ public class TallHangingMossBlock extends Block {
     }
 
     @Override
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
-    @Override
-    public long getSeed(BlockState pState, BlockPos pPos) {
+    protected long getSeed(BlockState pState, BlockPos pPos) {
         return Mth.getSeed(pPos.getX(), pPos.above(pState.getValue(HALF) == DoubleBlockHalf.UPPER ? 0 : 1).getY(), pPos.getZ());
     }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:windswept_savanna"
+  ],
+  "features": [
+    "verdure:trees_windswept_savanna"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

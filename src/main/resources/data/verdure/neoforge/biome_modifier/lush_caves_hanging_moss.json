@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:lush_caves"
+  ],
+  "features": [
+    "verdure:hanging_moss"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateHangingMoss"
+}

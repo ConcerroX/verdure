@@ -1,0 +1,13 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "features": [
+    "verdure:fallen_log"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateFallenLog"
+}

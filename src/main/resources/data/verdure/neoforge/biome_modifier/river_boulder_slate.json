@@ -1,0 +1,12 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:frozen_river"
+  ],
+  "features": [
+    "verdure:boulder_slate"
+  ],
+  "step": "local_modifications",
+  "config": "generateBoulder"
+}

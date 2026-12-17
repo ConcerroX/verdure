@@ -1,0 +1,11 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:savanna"
+  ],
+  "features": [
+    "verdure:trees_savanna"
+  ],
+  "step": "vegetal_decoration",
+  "config": "replaceTrees"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "verdure:config_add_features",
+  "biomes": [
+    "minecraft:beach",
+    "minecraft:snowy_beach",
+    "minecraft:stony_shore"
+  ],
+  "features": [
+    "verdure:rock"
+  ],
+  "step": "vegetal_decoration",
+  "config": "generateRock"
+}

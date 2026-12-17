@@ -1,0 +1,10 @@
+{
+  "type": "verdure:config_remove_features",
+  "biomes": [
+    "minecraft:flower_forest"
+  ],
+  "features": [
+    "minecraft:trees_flower_forest"
+  ],
+  "config": "replaceTrees"
+}

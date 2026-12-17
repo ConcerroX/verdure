@@ -1,0 +1,10 @@
+{
+  "type": "verdure:config_remove_features",
+  "biomes": [
+    "minecraft:windswept_savanna"
+  ],
+  "features": [
+    "minecraft:trees_windswept_savanna"
+  ],
+  "config": "replaceTrees"
+}
